@@ -302,7 +302,7 @@ Relevant file:
 - The rate API call times out after 6 s. On error, timeout or missing config the
   fallback table is used (customer prices): <=500 g Rs 99, <=1 kg Rs 149,
   <=2 kg Rs 199, +Rs 60 per extra kg; COD fee max(Rs 40, 2% of products),
-  rounded up to Rs 5; ETA "3–6 days"; `estimated: true`. Free shipping still applies.
+  rounded up to Rs 5; ETA "3–6 days"; `estimated: true`. Free shipping is off (see below).
 - The quote returns `shippingFee` (without COD) and `codFee` separately, plus
   `etaDate`, `courierName`, `estimated`, `freeShippingApplied`. Orders store both
   fees and charge exactly products + shippingFee + codFee. Base/uplift numbers
@@ -640,7 +640,7 @@ Meta ads, COD and free shipping (all optional; defaults in brackets):
 - `META_GRAPH_API_VERSION` [`v26.0`]
 - `NEXT_PUBLIC_META_PIXEL_ID` [`3060638780773435`]
 - `NEXT_PUBLIC_SITE_URL` [`https://www.crazyaudios.com`] – used for absolute links in previews, structured data and the product feed.
-- `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD` [`1499`] – products total (incl. GST) for free standard shipping; `0` turns it off.
+- Free shipping is OFF since 7 Dec 2026 (owner's decision): every order pays the courier rate. `FREE_SHIPPING_THRESHOLD` is fixed at `0` in `lib/shipping-policy.ts`; `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD` is no longer read.
 - `NEXT_PUBLIC_COD_ENABLED` [on] – set to `false` to turn Cash on Delivery off.
 - `NEXT_PUBLIC_COD_MAX_ORDER_VALUE` [`5000`] – largest products total allowed for COD.
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` [`917907570000`] – WhatsApp Business number for the chat buttons (digits, with country code).

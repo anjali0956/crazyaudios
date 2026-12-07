@@ -420,19 +420,26 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
     const combinedCgstAmount = roundCurrency(productTaxBreakdown.cgstAmount + shippingTaxBreakdown.cgstAmount);
     const combinedSgstAmount = roundCurrency(productTaxBreakdown.sgstAmount + shippingTaxBreakdown.sgstAmount);
     const combinedIgstAmount = roundCurrency(productTaxBreakdown.igstAmount + shippingTaxBreakdown.igstAmount);
+    // GST and taxable value from the same breakdown as the CGST/SGST/IGST lines,
+    // so the lines always add up on the invoice.
+    const totalGstAmount = roundCurrency(
+      productTaxBreakdown.totalTaxAmount + shippingTaxBreakdown.totalTaxAmount
+    );
+    const taxableValue = roundCurrency(Number(order.subtotal || 0) + courierCharges - totalGstAmount);
 
     const summaryLines = [
       `Products Total (incl. GST): ${formatAmount(order.subtotal)}`,
-      Number(order.shippingFee || 0) > 0
-        ? `Shipping (incl. GST): ${formatAmount(order.shippingFee)}`
-        : "Shipping: FREE",
+      `Shipping (incl. GST): ${formatAmount(Number(order.shippingFee || 0))}`,
     ];
     if (codFee > 0) summaryLines.push(`Cash on Delivery fee (incl. GST): ${formatAmount(codFee)}`);
-    summaryLines.push(`GST Included (${order.taxRate}%): ${formatAmount(order.taxAmount)}`);
+    summaryLines.push(`Taxable Value: ${formatAmount(taxableValue)}`);
 
+    // Within Kerala GST is split into CGST + SGST; to other states it is charged
+    // entirely as IGST, so the IGST line is the whole GST and needs no total line.
     if (productTaxBreakdown.zone === "intra_state") {
       summaryLines.push(`CGST (${productTaxBreakdown.cgstRate}%): ${formatAmount(combinedCgstAmount)}`);
       summaryLines.push(`SGST (${productTaxBreakdown.sgstRate}%): ${formatAmount(combinedSgstAmount)}`);
+      summaryLines.push(`Total GST (${order.taxRate}%): ${formatAmount(totalGstAmount)}`);
     } else {
       summaryLines.push(`IGST (${productTaxBreakdown.igstRate}%): ${formatAmount(combinedIgstAmount)}`);
     }

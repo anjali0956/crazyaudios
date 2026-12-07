@@ -7,12 +7,12 @@ function readNumber(value: string | undefined, fallback: number) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
-// Product subtotal (incl. GST) at or above which standard shipping is free.
-// Set to 0 to switch free shipping off.
-export const FREE_SHIPPING_THRESHOLD = readNumber(
-  process.env.NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD,
-  1499
-);
+// Free shipping is OFF (owner's decision, 7 Dec 2026): every order pays the
+// courier's shipping rate, whatever the order value. 0 disables the free
+// shipping rule on the server and hides every free-shipping message on the
+// site. It is fixed here, not read from NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD,
+// so a leftover hosting variable can't switch it back on.
+export const FREE_SHIPPING_THRESHOLD: number = 0;
 
 // Cash on Delivery is OFF (owner's decision, 5 Oct 2026). It comes back only if
 // NEXT_PUBLIC_COD_ENABLED is set to "true" and the site is rebuilt. While off,
