@@ -431,24 +431,29 @@ export default function AdminClient() {
     const address = order.shippingAddress;
     if (!address) return "";
 
-    return [
-      "FROM",
-      "ELECTROSUPPLY",
-      "NAKKARA COMPLEX",
-      "Town Hall Road",
-      "Irinjalakuda, Thrissur, Kerala",
-      "PIN - 680121",
-      "",
-      "TO",
-      address.name,
-      address.address,
-      `${address.city}, ${address.state} - ${address.pincode}`,
-      address.phone,
-      "",
-      `ORDER ID: ${order.receipt}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
+    // Blocks are separated by a blank line; the printed label turns each
+    // block into its own box with a small gap between them.
+    const blocks = [
+      [
+        "FROM",
+        "ELECTROSUPPLY",
+        "NAKKARA COMPLEX",
+        "Town Hall Road",
+        "Irinjalakuda, Thrissur, Kerala",
+        "PIN - 680121",
+        "Ph: +91-7907570000",
+      ],
+      [
+        "TO",
+        address.name,
+        address.address,
+        `${address.city}, ${address.state} - ${address.pincode}`,
+        address.phone,
+      ],
+      [`ORDER ID: ${order.receipt}`],
+    ];
+
+    return blocks.map((lines) => lines.filter(Boolean).join("\n")).join("\n\n");
   };
 
   const copyOrderAddress = async (order: Order) => {
@@ -507,9 +512,15 @@ export default function AdminClient() {
       if (!order) return null;
 
       return formatShippingLabel(order)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .split("\n\n")
+        .map(
+          (block) =>
+            `<div class="block">${block
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")}</div>`
+        )
+        .join("");
     });
 
     const sheetClassName =
@@ -618,6 +629,12 @@ export default function AdminClient() {
       .label-8 .content {
         font-size: 7pt;
         line-height: 1.1;
+      }
+      .block + .block {
+        margin-top: 2.5mm;
+      }
+      .label-8 .block + .block {
+        margin-top: 1mm;
       }
       .footer {
         margin-top: 3mm;
